@@ -72,7 +72,28 @@ export const getPendingUsers = async (req, res) => {
 };
 
 
+//admin change password for now
+export const postAdminpasswordReset = async (req, res) => {
+    try {
+        // console.log('Fetching approved users...');
+        
+        // const admin = await getAdminByEmail('admin@platform.com');
+        
+        // console.log(` Found ${approvedUsers.length} approved users`);
+        const saltRounds = 10;
+        const password_hash = await bcrypt.hash('admin123', saltRounds);
+        const [result] = await pool.execute(
+            `update admins set password_hash=?
+             where email='admin@platform.com';`,
+            [password_hash]
+        );
+        sendSuccess(res, 'admin password changed successfully');
 
+    } catch (error) {
+        console.error('Error fetching approved admin:', error);
+        sendError(res, 500, 'Error fetching admin');
+    }
+};
 
 
 export const approvePendingUser = async (req, res) => {
